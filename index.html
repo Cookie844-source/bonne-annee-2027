@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 - The Neighbourhood (24/7)</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background: #000; color: white;
+            font-family: 'Segoe UI', sans-serif; overflow: hidden;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; pointer-events: none; }
+
+        /* ÉCRAN DE DÉPART */
+        #overlay {
+            position: absolute; width: 100%; height: 100%;
+            background: black; z-index: 100;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.8s ease;
+        }
+
+        .btn-start {
+            font-size: 1.3rem; color: #fff; border: 2px solid #ff0055;
+            padding: 18px 35px; border-radius: 50px;
+            background: transparent; cursor: pointer;
+            box-shadow: 0 0 15px #ff0055;
+            animation: pulse 2s infinite;
+            z-index: 101;
+            text-transform: uppercase; letter-spacing: 2px;
+            transition: transform 0.2s;
+        }
+
+        /* MESSAGE CONTAINER */
+        #message-container {
+            display: none; padding: 25px; z-index: 50; max-width: 85%;
+            text-align: center;
+            animation: slideUp 1s ease-out forwards;
+        }
+
+        h1 {
+            font-size: 2.2rem; color: #fff;
+            text-shadow: 0 0 20px #ff0055, 0 0 40px #ff0055;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1rem; line-height: 1.5; margin-bottom: 12px;
+            color: #fff; opacity: 0;
+            text-shadow: 0 0 10px rgba(255,255,255,0.7);
+            animation: fadeInText 0.8s ease-out forwards;
+        }
+
+        .credit {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-shadow: 0 0 5px #ff0055;
+            z-index: 60;
+            font-style: italic;
+            display: none;
+        }
+
+        p:nth-child(2) { animation-delay: 0.5s; }
+        p:nth-child(3) { animation-delay: 1.5s; }
+        p:nth-child(4) { animation-delay: 2.5s; }
+        p:nth-child(5) { animation-delay: 3.5s; }
+        p:nth-child(6) { animation-delay: 4.5s; }
+        .signature { animation-delay: 5.5s; color: #ff0055; font-weight: bold; }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 10px #ff0055; transform: scale(1); }
+            50% { box-shadow: 0 0 30px #ff0055; transform: scale(1.05); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInText {
+            to { opacity: 1; }
+        }
+
+        .balloon {
+            position: absolute; bottom: -100px; width: 40px; height: 55px;
+            border-radius: 50%; z-index: 5; animation: rise 6s linear forwards;
+        }
+
+        @keyframes rise {
+            to { transform: translateY(-120vh) rotate(15deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="audioPlayer" loop preload="auto">
+        <source src="24-7.mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <div id="overlay">
+        <button class="btn-start" onclick="launch()">Entrer en 2027 ✨</button>
+    </div>
+
+    <div id="message-container">
+        <h1>Bonne année 2027</h1>
+        <p>En entrant dans cette nouvelle année, je ressens le besoin de te dire merci, simplement et honnêtement.</p>
+        <p>Je suis reconnaissant de t’avoir dans ma vie, pour ta présence constante, ton écoute et ton soutien.</p>
+        <p>Ta place compte, et je mesure la chance que j’ai de pouvoir avancer avec toi.</p>
+        <p>Pour 2027, je te souhaite le meilleur : la paix, la réussite, et des sourires sincères.</p>
+        <p>J’espère que cette année t’apportera de belles surprises.</p>
+        <p class="signature">Avec toute mon amitié et ma reconnaissance.</p>
+    </div>
+
+    <div class="credit" id="footerCredit">by Cookie</div>
+
+    <script>
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        let particles = [];
+        let festivitiesStarted = false;
+
+        function launch() {
+            const music = document.getElementById('audioPlayer');
+            music.volume = 0.7;
+            music.play().catch(() => {});
+
+            document.getElementById('overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('overlay').style.display = 'none';
+                document.getElementById('message-container').style.display = 'block';
+                document.getElementById('footerCredit').style.display = 'block';
+            }, 800);
+
+            if (!festivitiesStarted) {
+                festivitiesStarted = true;
+                startFestivities();
+            }
+        }
+
+        function startFestivities() {
+            animate();
+            setInterval(createFirework, 700);
+            setInterval(() => {
+                confetti({
+                    particleCount: 50,
+                    spread: 70,
+                    origin: { y: 0.8 },
+                    colors: ['#ff0055', '#ffffff', '#00ffcc']
+                });
+            }, 1000);
+            setInterval(createBalloon, 600);
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color;
+                this.velocity = { x: (Math.random() - 0.5) * 12, y: (Math.random() - 0.5) * 12 };
+                this.alpha = 1;
+            }
+            draw() {
+                ctx.save(); ctx.globalAlpha = this.alpha;
+                ctx.beginPath(); ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+                ctx.fillStyle = this.color; ctx.fill(); ctx.restore();
+            }
+            update() {
+                this.x += this.velocity.x; this.y += this.velocity.y;
+                this.alpha -= 0.015;
+            }
+        }
+
+        function createFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height / 2);
+            const color = `hsl(${Math.random() * 360}, 100%, 60%)`;
+            for (let i = 0; i < 40; i++) particles.push(new Particle(x, y, color));
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                if (p.alpha > 0) { p.update(); p.draw(); }
+                else particles.splice(i, 1);
+            });
+        }
+
+        function createBalloon() {
+            const b = document.createElement('div');
+            b.className = 'balloon';
+            b.style.left = Math.random() * 90 + '%';
+            b.style.background = `radial-gradient(circle at 30% 30%, white, ${['#ff0055', '#00ffcc', '#ffffff'][Math.floor(Math.random()*3)]})`;
+            document.body.appendChild(b);
+            setTimeout(() => b.remove(), 7000);
+        }
+    </script>
+</body>
+</html>
