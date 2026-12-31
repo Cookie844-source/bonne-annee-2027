@@ -32,6 +32,71 @@
             pointer-events: none;
         }
 
+        #balloons-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .balloon {
+            position: absolute;
+            bottom: -140px;
+            width: var(--size, 52px);
+            height: calc(var(--size, 52px) * 1.24);
+            border-radius: 50% 50% 46% 46% / 55% 55% 42% 42%;
+            background:
+                radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 245, 190, 0.35) 22%, transparent 48%),
+                linear-gradient(145deg, #fff0a8 0%, #e5b84b 48%, #9e6d12 100%);
+            box-shadow:
+                inset -8px -12px 18px rgba(92, 56, 4, 0.45),
+                0 0 18px rgba(255, 215, 105, 0.38);
+            opacity: var(--opacity, 0.9);
+            animation: balloonRise var(--duration, 11s) linear var(--delay, 0s) infinite;
+        }
+
+        .balloon::before {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 8px;
+            background: #c8962e;
+            clip-path: polygon(15% 0%, 85% 0%, 100% 100%, 0% 100%);
+        }
+
+        .balloon::after {
+            content: '';
+            position: absolute;
+            top: calc(100% + 2px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1.5px;
+            height: 68px;
+            background: linear-gradient(to bottom, rgba(255, 223, 130, 0.75), rgba(255, 223, 130, 0));
+        }
+
+        @keyframes balloonRise {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(-3deg);
+            }
+            25% {
+                transform: translate3d(var(--sway, 22px), -30vh, 0) rotate(4deg);
+            }
+            50% {
+                transform: translate3d(calc(var(--sway, 22px) * -0.7), -58vh, 0) rotate(-4deg);
+            }
+            75% {
+                transform: translate3d(var(--sway, 22px), -88vh, 0) rotate(3deg);
+            }
+            100% {
+                transform: translate3d(0, -125vh, 0) rotate(-2deg);
+            }
+        }
+
         #overlay {
             position: fixed;
             inset: 0;
@@ -121,6 +186,7 @@
     </div>
 
     <canvas id="fireworks"></canvas>
+    <div id="balloons-layer"></div>
 
     <div id="message-container">
         <h1>Bonne Année 2027</h1>
@@ -132,9 +198,35 @@
     <script>
         let festivitiesStarted = false;
 
+        function createGoldenBalloons(count = 22) {
+            const layer = document.getElementById('balloons-layer');
+            if (!layer || layer.childElementCount > 0) return;
+
+            for (let i = 0; i < count; i++) {
+                const balloon = document.createElement('div');
+                balloon.className = 'balloon';
+
+                const size = Math.round(38 + Math.random() * 34);
+                const duration = (8.5 + Math.random() * 7.5).toFixed(1) + 's';
+                const delay = (-Math.random() * 14).toFixed(1) + 's';
+                const sway = (Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 24) + 'px';
+                const left = (Math.random() * 96).toFixed(2) + '%';
+                const opacity = (0.72 + Math.random() * 0.25).toFixed(2);
+
+                balloon.style.left = left;
+                balloon.style.setProperty('--size', `${size}px`);
+                balloon.style.setProperty('--duration', duration);
+                balloon.style.setProperty('--delay', delay);
+                balloon.style.setProperty('--sway', sway);
+                balloon.style.setProperty('--opacity', opacity);
+
+                layer.appendChild(balloon);
+            }
+        }
+
         function launch() {
             const music = document.getElementById('audioPlayer');
-            music.volume = 0.3; // Volume réglé à 30%
+            music.volume = 0.3;
             music.play().catch((err) => {
                 console.error('Erreur audio :', err);
             });
@@ -148,6 +240,7 @@
 
             if (!festivitiesStarted) {
                 festivitiesStarted = true;
+                createGoldenBalloons(22);
                 startFestivities();
             }
         }
