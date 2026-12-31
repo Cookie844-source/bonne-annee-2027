@@ -134,7 +134,7 @@
 
         function launch() {
             const music = document.getElementById('audioPlayer');
-            music.volume = 0.3; // Volume réglé à 30%
+            music.volume = 0.7;
             music.play().catch((err) => {
                 console.error('Erreur audio :', err);
             });
@@ -190,4 +190,37 @@
                 );
             }, 700);
 
-            function animate
+            function animate() {
+                ctx.fillStyle = 'rgba(9, 10, 15, 0.2)';
+                ctx.fillRect(0, 0, w, h);
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.04;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            createFirework(w / 2, h / 3);
+            animate();
+        }
+    </script>
+</body>
+</html>
